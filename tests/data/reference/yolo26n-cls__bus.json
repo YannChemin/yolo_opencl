@@ -1,0 +1,13 @@
+{
+ "task": "classify",
+ "top5": [
+  654,
+  734,
+  874,
+  656,
+  407
+ ],
+ "top1conf": 0.51646,
+ "model": "yolo26n-cls",
+ "image": "bus.jpg"
+}

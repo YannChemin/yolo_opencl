@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: Unlicense
+#
+# Build the Debian packages on Debian trixie, check them with lintian,
+# install them, and run the installation test (the bundled nano models
+# against stored Ultralytics predictions) on the CPU through PoCL. The .deb
+# files are kept as a workflow artifact.
+
+name: deb
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates build-essential devscripts equivs lintian
+
+      - uses: actions/checkout@v4
+        with:
+          path: src
+
+      - name: Install build dependencies
+        working-directory: src
+        run: |
+          mk-build-deps --install --remove \
+            --tool "apt-get -y --no-install-recommends" debian/control
+
+      - name: Build packages
+        working-directory: src
+        run: dpkg-buildpackage -us -uc -b
+
+      - name: Collect packages
+        run: |
+          mkdir dist
+          mv ./*.deb ./*.changes ./*.buildinfo dist/
+          ls -l dist
+
+      - name: Lintian
+        run: lintian --fail-on error,warning --info dist/*.changes
+
+      - name: Install and smoke-test on PoCL
+        run: |
+          apt-get install -y --no-install-recommends pocl-opencl-icd \
+            ./dist/libyolocl0_*.deb ./dist/libyolocl-dev_*.deb \
+            ./dist/yolocl_*.deb
+          yolocl -V
+          yolocl --list-devices
+          pkg-config --modversion yolocl
+
+      - name: Installation test on PoCL
+        working-directory: src
+        run: |
+          apt-get install -y --no-install-recommends \
+            python3-pytest python3-numpy python3-gdal
+          python3 -m pytest -v tests/install_test.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yolocl-debs-amd64
+          path: dist/*.deb
+          if-no-files-found: error

@@ -22,5 +22,6 @@ __pycache__/
 # Model files and CLI outputs: weights are AGPL-3.0 and large.
 *.pt
 *.yolocl
+!tests/data/models/*.yolocl
 *_depth.png
 *_depth.tif

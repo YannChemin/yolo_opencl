@@ -1,0 +1,7 @@
+{
+ "task": "depth",
+ "model": "yolo26n-depth",
+ "image": "zidane.jpg",
+ "raster_step": 4,
+ "raster": "yolo26n-depth__zidane.depth.tif"
+}

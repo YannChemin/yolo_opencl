@@ -154,6 +154,23 @@ YOLOCL_TEST_MODELS=dir/with/yolocl/files YOLOCL_BIN=build/yolocl \
 YOLOCL_DEVICE=Intel python3 -s -m pytest tests/e2e_test.py
 ```
 
+### Testing an installation
+
+The repository carries the six YOLO26 nano models (about 74 MB), three test
+images and Ultralytics' predictions on them, so an installed `yolocl` can be
+checked without PyTorch (needs pytest, numpy and GDAL's Python bindings):
+
+```sh
+pytest tests/install_test.py                       # yolocl on PATH
+YOLOCL_BIN=build/yolocl YOLOCL_DEVICE=1 pytest tests/install_test.py
+```
+
+It runs segmentation, pose, classification, semantic and depth models on two
+street photographs and the oriented-box model on an aerial photograph, with
+the tolerances above. `tools/make-test-reference.py` regenerates the stored
+predictions; `tests/data/README.md` lists the sources and licences of these
+files.
+
 Ultralytics' Python `predict` on a `.pt` file pads each image only to a
 multiple of 32 (`rect=True`), so its boxes can differ by a pixel or two from
 those of any fixed-size export, this one included.
@@ -205,3 +222,6 @@ colour map is matplotlib's inferno (CC0).
 **Model weights are not covered by this licence.** Ultralytics YOLO weights
 are distributed under the AGPL-3.0 or an Ultralytics Enterprise licence, and a
 converted `.yolocl` file carries the licence of the weights it came from.
+The same holds for the nano models and Ultralytics sample images bundled under
+`tests/data` (AGPL-3.0, text in `tests/data/LICENSE-AGPL-3.0`); the aerial
+test photograph is a public-domain U.S. Navy image.

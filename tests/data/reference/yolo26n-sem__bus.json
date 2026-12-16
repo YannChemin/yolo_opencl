@@ -1,0 +1,7 @@
+{
+ "task": "semantic",
+ "model": "yolo26n-sem",
+ "image": "bus.jpg",
+ "raster_step": 1,
+ "raster": "yolo26n-sem__bus.png"
+}

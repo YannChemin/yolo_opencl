@@ -1,0 +1,13 @@
+{
+ "task": "classify",
+ "top5": [
+  834,
+  457,
+  768,
+  465,
+  887
+ ],
+ "top1conf": 0.52343,
+ "model": "yolo26n-cls",
+ "image": "zidane.jpg"
+}

@@ -19,6 +19,25 @@ License: CC0-1.0
  On Debian systems, the full text of the CC0 1.0 Universal licence is in
  /usr/share/common-licenses/CC0-1.0.
 
+Files: tests/data/models/* tests/data/images/bus.jpg tests/data/images/zidane.jpg
+Copyright: Ultralytics Inc.
+License: AGPL-3.0
+ YOLO26 nano weights (converted to the yolocl format) and sample images from
+ Ultralytics, used only by the installation test and not installed.
+ .
+ This program is free software: you can redistribute it and/or modify it
+ under the terms of the GNU Affero General Public License as published by the
+ Free Software Foundation, version 3.
+ .
+ The full text of the licence is in tests/data/LICENSE-AGPL-3.0.
+
+Files: tests/data/images/norfolk_1996.jpg
+Copyright: none
+License: public-domain
+ Robert J. Sitar (USN Ret), DefenseImagery.mil, 1996: a work of the U.S.
+ federal government, via
+ https://commons.wikimedia.org/wiki/File:Norfolk_Naval_Base_1996.jpg
+
 License: Unlicense
  This is free and unencumbered software released into the public domain.
  .

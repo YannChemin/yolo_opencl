@@ -1,0 +1,7 @@
+{
+ "task": "depth",
+ "model": "yolo26n-depth",
+ "image": "bus.jpg",
+ "raster_step": 4,
+ "raster": "yolo26n-depth__bus.depth.tif"
+}

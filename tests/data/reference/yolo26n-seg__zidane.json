@@ -1,0 +1,40 @@
+{
+ "task": "segment",
+ "objects": [
+  {
+   "class_id": 0,
+   "confidence": 0.89916,
+   "box": [
+    739.31,
+    38.36,
+    1154.61,
+    711.84
+   ],
+   "area_px": 169469.0
+  },
+  {
+   "class_id": 0,
+   "confidence": 0.86115,
+   "box": [
+    129.14,
+    198.56,
+    1031.86,
+    712.18
+   ],
+   "area_px": 228893.0
+  },
+  {
+   "class_id": 27,
+   "confidence": 0.55793,
+   "box": [
+    435.68,
+    436.29,
+    519.18,
+    715.8
+   ],
+   "area_px": 9942.0
+  }
+ ],
+ "model": "yolo26n-seg",
+ "image": "zidane.jpg"
+}
