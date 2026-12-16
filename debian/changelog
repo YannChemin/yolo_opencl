@@ -1,0 +1,7 @@
+yolocl (0.1.0) unstable; urgency=medium
+
+  * Initial release: detect, segment, pose, obb, classify, semantic and
+    depth models; text, JSON, GeoJSON, CSV and label output; GDAL input;
+    tiling; device profiles for CPU, integrated, discrete and external GPUs.
+
+ -- Yann Chemin <dr.yann.chemin@gmail.com>  Wed, 16 Dec 2026 12:00:00 +0100

@@ -1,0 +1,26 @@
+# Build trees and packaging output.
+/build*/
+/obj-*/
+debian/.debhelper/
+debian/debhelper-build-stamp
+debian/files
+debian/*.substvars
+debian/libyolocl0/
+debian/libyolocl-dev/
+debian/yolocl/
+debian/yolocl-export/
+debian/tmp/
+*.deb
+*.changes
+*.buildinfo
+
+# Tool caches.
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Model files and CLI outputs: weights are AGPL-3.0 and large.
+*.pt
+*.yolocl
+*_depth.png
+*_depth.tif

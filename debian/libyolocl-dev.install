@@ -1,0 +1,3 @@
+usr/include/yolocl.h
+usr/lib/*/libyolocl.so
+usr/lib/*/pkgconfig/yolocl.pc

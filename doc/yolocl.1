@@ -1,0 +1,194 @@
+.\" SPDX-License-Identifier: Unlicense
+.TH YOLOCL 1 "December 2026" "yolocl 0.1.0" "User Commands"
+.SH NAME
+yolocl \- run YOLO detection, segmentation, pose, OBB, classification, semantic segmentation and depth models with OpenCL
+.SH SYNOPSIS
+.B yolocl
+.B \-m
+.I MODEL
+[\fIoptions\fR]
+.IR IMAGE ...
+.br
+.B yolocl \-\-list\-devices
+.br
+.B yolocl \-m
+.I MODEL
+.B \-\-info
+.SH DESCRIPTION
+.B yolocl
+runs a YOLO model converted by
+.BR yolocl\-export (1)
+on one or more images, on any OpenCL device: a GPU (Intel NEO, Mesa rusticl,
+ROCm), or a CPU through PoCL.
+It prints the result as a human summary, JSON (for programs and language
+models), GeoJSON (for GIS), CSV or Ultralytics label lines, and can write
+annotated images, class-map rasters and depth rasters.
+.PP
+An image is any raster GDAL reads (JPEG, PNG, WebP, GeoTIFF, JPEG 2000, VRT,
+\&...); \fB\-\fR reads standard input.
+For a georeferenced raster, coordinates are reported in WGS84 longitude and
+latitude (or the raster CRS with \fB\-\-native\-crs\fR), and areas in square
+metres when the CRS is projected in metres.
+Rasters that are not 8-bit are contrast-stretched; \fB\-\-bands\fR chooses
+the bands shown to the model.
+.PP
+Depth models always produce an image: without \fB\-r\fR and \fB\-a\fR,
+.B yolocl
+writes \fIIMAGE\fR\fB_depth.tif\fR (Float32, metres, georeferenced like the
+input) and \fIIMAGE\fR\fB_depth.png\fR (colourised, near is bright) into the
+output directory, or the current directory.
+.SH OPTIONS
+.SS Model and device
+.TP
+.BR \-m ", " \-\-model " \fIFILE\fR|\fINAME\fR"
+Model file. A bare name is looked up, with or without \fB.yolocl\fR, in
+\fB$YOLOCL_MODEL_PATH\fR (colon-separated), \fB~/.local/share/yolocl/models\fR
+and \fB/usr/share/yolocl/models\fR. Default: \fB$YOLOCL_MODEL\fR.
+.TP
+.BR \-d ", " \-\-device " \fISPEC\fR"
+OpenCL device: \fIP\fR:\fID\fR platform and device indices, or a
+case-insensitive substring of the platform or device name (\fBIntel\fR,
+\fBpocl\fR, \fBrusticl\fR, \fBRadeon\fR). Default: \fB$YOLOCL_DEVICE\fR, else
+the first GPU, else the first device.
+.TP
+.BR \-p ", " \-\-profile " \fBauto\fR|\fBcpu\fR|\fBigpu\fR|\fBdgpu\fR|\fBegpu\fR"
+Device profile, which selects kernels and the transfer strategy:
+\fBcpu\fR kernels without local memory and host-allocated buffers;
+\fBigpu\fR mapped transfers for GPUs sharing host memory;
+\fBdgpu\fR copies over internal PCIe;
+\fBegpu\fR minimal transfers for a slow link (Thunderbolt, PoCL-Remote).
+\fBauto\fR (default) detects it from the device properties and reports the
+reason with \fB\-v\fR. A forced profile the device cannot run is an error.
+.TP
+.B \-\-list\-devices
+List the OpenCL platforms and devices with their detected profiles.
+.TP
+.B \-\-info
+Print the model task, input size, operation count and class names.
+.SS Output
+.TP
+.BR \-f ", " \-\-format " \fBtext\fR|\fBjson\fR|\fBgeojson\fR|\fBcsv\fR|\fByolo\fR"
+Result format (default \fBtext\fR). With several images, \fBjson\fR writes one
+object per line (JSON Lines); \fBgeojson\fR needs an output directory.
+.TP
+.BR \-o ", " \-\-output " \fIPATH\fR"
+Output file, or a directory (existing, or ending in \fB/\fR) receiving one
+file per image. Default: standard output.
+.TP
+.BR \-a ", " \-\-annotate " \fIPATH\fR"
+Write an image for people: boxes, masks, keypoints and labels; the class map
+blended with the source; or the colourised depth. A directory for several
+images. The format follows the extension.
+.TP
+.BR \-r ", " \-\-raster " \fIPATH\fR"
+Semantic models: the class map (Byte, colour table, class names as
+categories). Depth models: depth in metres (Float32), or millimetres
+(UInt16) for a \fB.png\fR. Georeferenced when the input is.
+.TP
+.B \-\-native\-crs
+JSON and GeoJSON coordinates in the raster CRS instead of WGS84.
+.TP
+.B \-\-pixel\-coords
+JSON: also give polygons in pixel coordinates for georeferenced inputs.
+.TP
+.BI \-\-precision " N"
+Decimals of pixel coordinates (default 1).
+.SS Prediction
+.TP
+.BR \-c ", " \-\-conf " \fIX\fR"
+Confidence threshold (default 0.25).
+.TP
+.BI \-\-iou " X"
+NMS IoU threshold (default 0.5).
+.TP
+.BI \-\-max\-det " N"
+Maximum detections per image (default 1000).
+.TP
+.BI \-\-classes " LIST"
+Keep only these classes, as ids or names, comma-separated.
+.TP
+.B \-\-agnostic
+Class-agnostic NMS.
+.TP
+.B \-\-end2end
+Use the NMS-free one-to-one head of YOLO26 models instead of the
+one-to-many head with NMS (the Ultralytics default).
+.TP
+.BI \-\-topk " N"
+Classification: classes reported (default 5).
+.TP
+.B \-\-no\-masks
+Segmentation: boxes only.
+.TP
+.B \-\-retina\-masks
+Segmentation: masks computed at source resolution rather than model input
+resolution.
+.TP
+.BI \-\-simplify " X"
+Polygon simplification tolerance in pixels (default 1; 0 keeps every pixel
+edge).
+.TP
+.B \-\-polygons
+Semantic: vectorise the class map into one multipolygon per class (always on
+for GeoJSON).
+.TP
+.BI \-\-tile " N"
+Process large images as overlapping \fIN\fR\ x\ \fIN\fR tiles; detections are
+merged across tiles (fragments cut by a tile edge are dropped in favour of the
+whole object) and class maps are stitched. Not for classification or depth.
+.TP
+.BI \-\-overlap " X"
+Tile overlap fraction (default 0.2).
+.SS Input
+.TP
+.BI \-\-bands " R,G,B"
+Bands to use, 1-based (e.g. \fB4,3,2\fR), or one band repeated.
+.TP
+.BI \-\-stretch " LO,HI"
+Percentile stretch (default 2,98) applied also to 8-bit rasters; a negative
+value means the minimum or maximum.
+.SS General
+.TP
+.BR \-v ", " \-\-verbose
+Messages on standard error; twice: per-kernel timing with achieved GFLOP/s
+and GB/s.
+.TP
+.BR \-q ", " \-\-quiet
+No messages.
+.TP
+.BR \-V ", " \-\-version
+Print the version.
+.SH ENVIRONMENT
+.TP
+.B YOLOCL_DEVICE
+Default device.
+.TP
+.BR YOLOCL_MODEL ", " YOLOCL_MODEL_PATH
+Default model and model search path.
+.TP
+.B YOLOCL_PROFILE=1
+Per-kernel timing (also with \fB\-vv\fR). Time is measured with
+\fBclFinish\fR and the wall clock.
+.TP
+.B YOLOCL_CONV
+Force a convolution kernel (\fBcpu\fR, \fBbig\fR, \fBt64x128\fR, \fBt64\fR,
+\fBt32\fR, \fBt16\fR), for benchmarking.
+.TP
+.B METAMONITOR_SPOOL
+With several images, progress is written to a MetaMonitor slot in this
+directory (default \fB$XDG_RUNTIME_DIR/metamonitor/slots\fR) if it exists.
+.SH EXIT STATUS
+0 on success, 1 if an image or output failed, 2 on a usage error.
+.SH EXAMPLES
+.nf
+yolocl \-m yolo26n\-seg bus.jpg
+yolocl \-m yolo11x \-f json \-\-classes person,car street.jpg
+yolocl \-m yolo26s\-obb \-f geojson \-\-tile 1024 ortho.tif > ships.geojson
+yolocl \-m yolo26n\-sem \-r classes.tif \-a overlay.jpg scene.tif
+yolocl \-m yolo26n\-depth room.jpg            # room_depth.tif, room_depth.png
+yolocl \-m yolo26n\-pose \-d pocl \-o out/ \-f json *.jpg
+.fi
+.SH SEE ALSO
+.BR yolocl\-export (1),
+.BR clinfo (1),
+.BR gdalinfo (1)

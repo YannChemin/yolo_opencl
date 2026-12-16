@@ -1,0 +1,65 @@
+Source: yolocl
+Section: science
+Priority: optional
+Maintainer: Yann Chemin <dr.yann.chemin@gmail.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               ocl-icd-opencl-dev | opencl-dev,
+               opencl-c-headers,
+               libgdal-dev,
+               libopenblas-dev,
+               pkgconf
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: libyolocl0
+Section: libs
+Architecture: any
+Multi-Arch: same
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Recommends: intel-opencl-icd | mesa-opencl-icd | pocl-opencl-icd | opencl-icd
+Description: YOLO inference with OpenCL - shared library
+ libyolocl runs Ultralytics YOLO11 and YOLO26 models (object detection,
+ instance segmentation, pose, oriented boxes, classification, semantic
+ segmentation and monocular depth) on any OpenCL 1.2 device: integrated,
+ discrete and external GPUs, and CPUs through PoCL. Kernels and transfers
+ adapt to the device profile (cpu, igpu, dgpu, egpu).
+ .
+ It reads images through GDAL, keeps their georeferencing, and writes
+ results as text, JSON, GeoJSON, CSV or label files, plus class-map,
+ depth and annotated images.
+ .
+ This package contains the shared library.
+
+Package: libyolocl-dev
+Section: libdevel
+Architecture: any
+Multi-Arch: same
+Depends: libyolocl0 (= ${binary:Version}), ${misc:Depends}
+Description: YOLO inference with OpenCL - development files
+ libyolocl runs Ultralytics YOLO11 and YOLO26 models on any OpenCL 1.2
+ device and returns detections, masks, keypoints, class maps and depth.
+ .
+ This package contains the header and the pkg-config file.
+
+Package: yolocl
+Section: science
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Recommends: yolocl-export
+Description: YOLO inference with OpenCL - command-line tool
+ yolocl runs a YOLO model on images (any GDAL raster, georeferenced or not)
+ and prints the result as a human summary, JSON for programs and language
+ models, GeoJSON for GIS, CSV or Ultralytics labels. It writes annotated
+ images, semantic class maps and depth images, and tiles large rasters.
+
+Package: yolocl-export
+Section: science
+Architecture: all
+Depends: python3, python3-torch, python3-numpy, ${misc:Depends}
+Recommends: python3-opencv, python3-yaml, python3-pil, python3-matplotlib
+Description: YOLO inference with OpenCL - model converter
+ yolocl-export converts Ultralytics YOLO checkpoints (.pt) into the model
+ files read by libyolocl, optionally checking the converted program against
+ PyTorch. It needs the Ultralytics Python sources (not packaged in Debian),
+ found by import or through $ULTRALYTICS_PATH.

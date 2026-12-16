@@ -1,0 +1,58 @@
+.\" SPDX-License-Identifier: Unlicense
+.TH YOLOCL-EXPORT 1 "December 2026" "yolocl 0.1.0" "User Commands"
+.SH NAME
+yolocl\-export \- convert Ultralytics YOLO checkpoints into yolocl model files
+.SH SYNOPSIS
+.B yolocl\-export
+[\fB\-o\fR \fIOUTPUT\fR] [\fB\-\-imgsz\fR \fIH\fR [\fIW\fR]] [\fB\-\-check\fR]
+[\fB\-\-dump\-ref\fR \fIDIR\fR] [\fB\-\-ultralytics\fR \fIDIR\fR] [\fB\-q\fR]
+.IR WEIGHTS.pt ...
+.SH DESCRIPTION
+.B yolocl\-export
+traces an Ultralytics checkpoint (YOLO11 and YOLO26: detect, segment, pose,
+obb, classify, semantic and depth models) with \fBtorch.export\fR, folds batch
+normalisation, fuses activations and residual additions into convolutions,
+plans all activations into one buffer and writes a \fB.yolocl\fR file: a JSON
+header (program, class names, task metadata) followed by float32 weights.
+YOLO26 files keep both detection heads, so
+.BR yolocl (1)
+can run either the one-to-many head with NMS or the NMS-free one.
+.PP
+It needs PyTorch and the Ultralytics source, found by import, in
+\fB$ULTRALYTICS_PATH\fR, or in \fB~/dev/ultralytics\fR. The script runs Python
+with \fB\-s\fR (no user site-packages), so that packages in \fB~/.local\fR
+cannot break the export; point \fB$ULTRALYTICS_PATH\fR or
+\fB\-\-ultralytics\fR at a source tree if Ultralytics is installed there.
+.SH OPTIONS
+.TP
+.BR \-o ", " \-\-output " \fIOUTPUT\fR"
+Output file for one checkpoint, or directory for several. Default: the
+checkpoint name with \fB.yolocl\fR, in the current directory.
+.TP
+.BI \-\-imgsz " H " "" [ W ]
+Input size; default the training size (640; 1024 for obb and semantic, 768
+for depth, 224 for classify). Multiples of 32.
+.TP
+.B \-\-check
+Replay the written program in PyTorch and compare every output with the
+original model.
+.TP
+.BI \-\-dump\-ref " DIR"
+Save a test input and the reference outputs as \fB.npy\fR files, for the
+engine test.
+.TP
+.BI \-\-ultralytics " DIR"
+Ultralytics source tree.
+.TP
+.BR \-q ", " \-\-quiet
+Less output.
+.SH NOTES
+Ultralytics weights are released under the AGPL-3.0 (or an Ultralytics
+Enterprise licence); a converted file carries the licence of its weights.
+.SH EXAMPLES
+.nf
+yolocl\-export yolo26n\-seg.pt
+yolocl\-export \-\-check \-o ~/.local/share/yolocl/models/ ~/models/yolo/*.pt
+.fi
+.SH SEE ALSO
+.BR yolocl (1)
