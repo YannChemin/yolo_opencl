@@ -8,9 +8,16 @@ Build-Depends: debhelper-compat (= 13),
                opencl-c-headers,
                libgdal-dev,
                libopenblas-dev,
-               pkgconf
-Standards-Version: 4.7.0
+               pkgconf,
+               dh-python,
+               python3-all,
+               python3-numpy
+Standards-Version: 4.7.2
 Rules-Requires-Root: no
+Homepage: https://github.com/YannChemin/yolo_opencl
+Vcs-Git: https://github.com/YannChemin/yolo_opencl.git
+Vcs-Browser: https://github.com/YannChemin/yolo_opencl
+Testsuite: autopkgtest
 
 Package: libyolocl0
 Section: libs
@@ -40,11 +47,13 @@ Description: YOLO inference with OpenCL - development files
  libyolocl runs Ultralytics YOLO11 and YOLO26 models on any OpenCL 1.2
  device and returns detections, masks, keypoints, class maps and depth.
  .
- This package contains the header and the pkg-config file.
+ This package contains the header, the pkg-config file, the CMake package
+ configuration (target yolocl::yolocl) and the libyolocl(3) manual page.
 
 Package: yolocl
 Section: science
 Architecture: any
+Multi-Arch: foreign
 Depends: ${shlibs:Depends}, ${misc:Depends}
 Recommends: yolocl-export
 Description: YOLO inference with OpenCL - command-line tool
@@ -63,3 +72,18 @@ Description: YOLO inference with OpenCL - model converter
  files read by libyolocl, optionally checking the converted program against
  PyTorch. It needs the Ultralytics Python sources (not packaged in Debian),
  found by import or through $ULTRALYTICS_PATH.
+
+Package: python3-yolocl
+Section: python
+Architecture: all
+Depends: libyolocl0 (>= ${source:Version}), libyolocl0 (<< ${source:Version}.1~),
+         python3-numpy, ${python3:Depends}, ${misc:Depends}
+Suggests: python3-gdal
+Description: YOLO inference with OpenCL - Python module
+ libyolocl runs Ultralytics YOLO11 and YOLO26 models on any OpenCL 1.2
+ device and returns detections, masks, keypoints, class maps and depth.
+ .
+ This package contains the Python 3 module yolocl, which calls the library
+ through ctypes: no PyTorch is needed. It predicts on image files (any GDAL
+ raster, georeferencing kept) or numpy arrays and returns Python objects and
+ numpy arrays, or JSON, GeoJSON, CSV and label text.

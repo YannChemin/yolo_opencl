@@ -60,6 +60,11 @@ const char *yolocl_version(void)
     return YOLOCL_VERSION;
 }
 
+int yolocl_abi_version(void)
+{
+    return YOLOCL_ABI_VERSION;
+}
+
 void ctx_err(char *err, size_t errlen, const char *fmt, ...)
 {
     va_list ap;

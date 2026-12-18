@@ -1,3 +1,16 @@
+yolocl (0.2.0) unstable; urgency=medium
+
+  * Python 3 module yolocl (new package python3-yolocl), through ctypes.
+  * yolocl_abi_version() and YOLOCL_ABI_VERSION.
+  * Export only the public yolocl_* functions (-fvisibility=hidden);
+    symbols file for libyolocl0.
+  * CMake package configuration (find_package(yolocl), yolocl::yolocl).
+  * libyolocl(3) manual page.
+  * autopkgtest: command, stored references, Python module and a C program
+    built against libyolocl-dev, on the CPU through PoCL.
+
+ -- Yann Chemin <dr.yann.chemin@gmail.com>  Fri, 18 Dec 2026 12:00:00 +0100
+
 yolocl (0.1.0) unstable; urgency=medium
 
   * Initial release: detect, segment, pose, obb, classify, semantic and

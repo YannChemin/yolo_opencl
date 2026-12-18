@@ -89,8 +89,33 @@ yolocl_model_free(m);
 yolocl_ctx_destroy(ctx);
 ```
 
-Build against it with `pkg-config --cflags --libs yolocl`. A context and its
-models are used from one thread at a time.
+Build against it with `pkg-config --cflags --libs yolocl`, or in CMake with
+`find_package(yolocl)` and the target `yolocl::yolocl`. A context and its
+models are used from one thread at a time. Only the `yolocl_*` functions of
+the header are exported; `yolocl_abi_version()` returns the binary interface
+version (`YOLOCL_ABI_VERSION`, equal to the SOVERSION). `man 3 libyolocl`
+has a complete example.
+
+## Python
+
+The `yolocl` module (package `python3-yolocl`, sources in `python/`) calls
+the library through ctypes; it needs numpy, not PyTorch:
+
+```python
+import yolocl
+
+with yolocl.Context(profile="auto") as ctx:
+    model = yolocl.Model(ctx, "yolo26l-obb")   # a name in the model folders, or a path
+    res = model.predict("scene.tif", conf=0.25, tile=1024)
+    for obj in res.objects:
+        print(obj["name"], round(obj["score"], 2), obj["box"])
+    geojson = res.to("geojson")
+```
+
+`predict()` takes a raster path or a uint8 numpy array; the result carries
+`objects` (boxes, oriented boxes, keypoints, polygons), `top`, `class_map`
+and `depth` as numpy arrays, and writes text, JSON, GeoJSON, CSV, labels,
+rasters and annotated images. `YOLOCL_LIBRARY` selects another library file.
 
 ## Devices and profiles
 
@@ -165,6 +190,11 @@ pytest tests/install_test.py                       # yolocl on PATH
 YOLOCL_BIN=build/yolocl YOLOCL_DEVICE=1 pytest tests/install_test.py
 ```
 
+`python/tests/yolocl_test.py` does the same through the Python module
+(`YOLOCL_LIBRARY=build/libyolocl.so.0 PYTHONPATH=python pytest python/tests`).
+The Debian package runs both, plus a C program built against
+`libyolocl-dev`, as autopkgtest on the CPU through PoCL.
+
 It runs segmentation, pose, classification, semantic and depth models on two
 street photographs and the oriented-box model on an aerial photograph, with
 the tolerances above. `tools/make-test-reference.py` regenerates the stored
@@ -184,7 +214,8 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ```
 
-Debian packages (`libyolocl0`, `libyolocl-dev`, `yolocl`, `yolocl-export`):
+Debian packages (`libyolocl0`, `libyolocl-dev`, `yolocl`, `yolocl-export`,
+`python3-yolocl`):
 
 ```sh
 dpkg-buildpackage -us -uc -b

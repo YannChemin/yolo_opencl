@@ -1,0 +1,23 @@
+#!/bin/sh
+# Build a C program against libyolocl-dev with pkg-config, run it. A script
+# rather than a Test-Command: autopkgtest's control parser takes the "#" of
+# an inline "#include" for a comment and cuts the command there.
+# SPDX-License-Identifier: Unlicense
+set -e
+cd "$AUTOPKGTEST_TMP"
+cat >t.c <<'END'
+#include <stdio.h>
+#include <string.h>
+#include <yolocl.h>
+
+int main(void)
+{
+    if (yolocl_abi_version() != YOLOCL_ABI_VERSION ||
+        strcmp(yolocl_version(), YOLOCL_VERSION))
+        return 1;
+    printf("libyolocl %s, ABI %d\n", yolocl_version(), yolocl_abi_version());
+    return 0;
+}
+END
+cc -Wall -Werror -o t t.c $(pkg-config --cflags --libs yolocl)
+./t

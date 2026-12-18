@@ -1,0 +1,7 @@
+#!/bin/sh
+# Test the installed Python module (python3-yolocl) against the references.
+# SPDX-License-Identifier: Unlicense
+set -e
+export YOLOCL_DEVICE="${YOLOCL_DEVICE:-pocl}"
+cd "$AUTOPKGTEST_TMP"
+python3 -B -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests"

@@ -1,0 +1,23 @@
+#!/bin/sh
+# Build a C program against libyolocl-dev with find_package(), run it.
+# SPDX-License-Identifier: Unlicense
+set -e
+cd "$AUTOPKGTEST_TMP"
+cat >CMakeLists.txt <<'END'
+cmake_minimum_required(VERSION 3.16)
+project(t C)
+find_package(yolocl 0.2 REQUIRED)
+add_executable(t t.c)
+target_link_libraries(t PRIVATE yolocl::yolocl)
+END
+cat >t.c <<'END'
+#include <yolocl.h>
+
+int main(void)
+{
+    return yolocl_abi_version() != YOLOCL_ABI_VERSION;
+}
+END
+cmake -S . -B b
+cmake --build b
+./b/t

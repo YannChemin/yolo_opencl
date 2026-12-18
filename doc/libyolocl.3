@@ -1,0 +1,85 @@
+.\" SPDX-License-Identifier: Unlicense
+.TH LIBYOLOCL 3 "December 2026" "yolocl 0.2.0" "Library Functions"
+.SH NAME
+libyolocl \- YOLO inference on OpenCL devices
+.SH SYNOPSIS
+.nf
+.B #include <yolocl.h>
+.PP
+.B yolocl_ctx *yolocl_ctx_create(const yolocl_ctx_options *o, char *err, size_t errlen);
+.B yolocl_model *yolocl_model_load(yolocl_ctx *ctx, const char *path, char *err, size_t errlen);
+.B int yolocl_image_read(const char *path, const yolocl_read_options *o,
+.B "                      yolocl_image *img, yolocl_geo *geo, char *err, size_t errlen);"
+.B yolocl_result *yolocl_predict(yolocl_model *m, const yolocl_image *img,
+.B "                              const yolocl_params *p, char *err, size_t errlen);"
+.B int yolocl_write(FILE *f, yolocl_format fmt, const yolocl_model *m,
+.B "                 const yolocl_result *r, const yolocl_geo *geo, const yolocl_write_options *o);"
+.PP
+Compile and link with \fIpkg-config --cflags --libs yolocl\fR, or in CMake
+with \fBfind_package(yolocl)\fR and the target \fByolocl::yolocl\fR.
+.fi
+.SH DESCRIPTION
+.B libyolocl
+runs YOLO11 and YOLO26 models converted by
+.BR yolocl\-export (1)
+(detection, instance and semantic segmentation, pose, oriented boxes,
+classification, depth) on any OpenCL 1.2 device. A context holds the device
+and its command queue; models are loaded on a context and can be used for any
+number of predictions. Images come from any GDAL raster, keeping their
+georeferencing, or from caller memory with
+.BR yolocl_image_from_pixels ().
+.PP
+The device profile (\fBYOLOCL_PROFILE_CPU\fR, \fBIGPU\fR, \fBDGPU\fR,
+\fBEGPU\fR, or \fBAUTO\fR from the device properties) selects kernels and
+transfer strategies. Functions that can fail take a buffer \fIerr\fR of
+\fIerrlen\fR bytes for the message and return NULL or a non-zero value; the
+library never exits the process.
+.PP
+.BR yolocl_abi_version ()
+returns the binary interface version (\fBYOLOCL_ABI_VERSION\fR in the
+header, equal to the library SOVERSION). The header documents every function
+and structure.
+.SH EXAMPLE
+.nf
+#include <stdio.h>
+#include <yolocl.h>
+
+int main(int argc, char **argv)
+{
+    char err[512];
+    yolocl_ctx_options co;
+    yolocl_read_options ro;
+    yolocl_params p;
+    yolocl_write_options wo;
+    yolocl_image img;
+    yolocl_geo geo;
+
+    yolocl_ctx_options_default(&co);
+    yolocl_ctx *ctx = yolocl_ctx_create(&co, err, sizeof(err));
+    if (!ctx) { fprintf(stderr, "%s\\n", err); return 1; }
+    yolocl_model *m = yolocl_model_load(ctx, argv[1], err, sizeof(err));
+    yolocl_read_options_default(&ro);
+    if (!m || yolocl_image_read(argv[2], &ro, &img, &geo, err, sizeof(err)))
+        { fprintf(stderr, "%s\\n", err); return 1; }
+    yolocl_params_default(&p);
+    yolocl_result *r = yolocl_predict(m, &img, &p, err, sizeof(err));
+    yolocl_write_options_default(&wo);
+    if (r)
+        yolocl_write(stdout, YOLOCL_FMT_JSON, m, r, &geo, &wo);
+    yolocl_result_free(r);
+    yolocl_image_free(&img);
+    yolocl_geo_free(&geo);
+    yolocl_model_free(m);
+    yolocl_ctx_destroy(ctx);
+    return r ? 0 : 1;
+}
+.fi
+.SH ENVIRONMENT
+.TP
+.B YOLOCL_DEVICE
+OpenCL device used when the context options name none.
+.SH SEE ALSO
+.BR yolocl (1),
+.BR yolocl\-export (1)
+.PP
+The Python module \fByolocl\fR (package python3\-yolocl) wraps this library.

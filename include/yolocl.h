@@ -37,11 +37,22 @@ extern "C" {
 #endif
 
 #define YOLOCL_VERSION_MAJOR 0
-#define YOLOCL_VERSION_MINOR 1
+#define YOLOCL_VERSION_MINOR 2
 #define YOLOCL_VERSION_PATCH 0
-#define YOLOCL_VERSION "0.1.0"
+#define YOLOCL_VERSION "0.2.0"
+/* Binary interface version: equal to the library SOVERSION, bumped with it
+ * on any incompatible change. Bindings (the Python module) compare it with
+ * yolocl_abi_version() at load time. */
+#define YOLOCL_ABI_VERSION 0
+
+/* Only the functions declared here are exported from libyolocl (the library
+ * is built with -fvisibility=hidden). */
+#if defined(__GNUC__) && __GNUC__ >= 4
+#pragma GCC visibility push(default)
+#endif
 
 const char *yolocl_version(void);
+int yolocl_abi_version(void);
 
 /* ------------------------------------------------------------------------
  * Device context. */
@@ -290,6 +301,10 @@ int yolocl_write_raster(const char *path, const yolocl_model *m,
 int yolocl_write_annotated(const char *path, const yolocl_model *m,
                            const yolocl_result *r, const yolocl_image *img,
                            const yolocl_geo *geo, char *err, size_t errlen);
+
+#if defined(__GNUC__) && __GNUC__ >= 4
+#pragma GCC visibility pop
+#endif
 
 #ifdef __cplusplus
 }

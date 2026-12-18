@@ -1,7 +1,7 @@
 # libyolocl: YOLO inference with OpenCL, and the yolocl command.
 # SPDX-License-Identifier: Unlicense
 cmake_minimum_required(VERSION 3.16)
-project(yolocl VERSION 0.1.0 LANGUAGES C)
+project(yolocl VERSION 0.2.0 LANGUAGES C)
 
 include(GNUInstallDirs)
 set(SOVERSION 0)
@@ -56,7 +56,7 @@ if(YOLOCL_WITH_BLAS)
 endif()
 set_target_properties(yolocl PROPERTIES
   VERSION ${PROJECT_VERSION} SOVERSION ${SOVERSION}
-  C_VISIBILITY_PRESET default)
+  C_VISIBILITY_PRESET hidden)
 
 add_executable(yolocl-cli cli/yolocl.c)
 target_link_libraries(yolocl-cli PRIVATE yolocl)
@@ -71,7 +71,20 @@ endif()
 
 configure_file(yolocl.pc.in yolocl.pc @ONLY)
 
-install(TARGETS yolocl LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+install(TARGETS yolocl EXPORT yoloclTargets
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+include(CMakePackageConfigHelpers)
+set(YOLOCL_CMAKEDIR ${CMAKE_INSTALL_LIBDIR}/cmake/yolocl)
+install(EXPORT yoloclTargets NAMESPACE yolocl:: DESTINATION ${YOLOCL_CMAKEDIR})
+configure_package_config_file(cmake/yoloclConfig.cmake.in
+  ${CMAKE_CURRENT_BINARY_DIR}/yoloclConfig.cmake
+  INSTALL_DESTINATION ${YOLOCL_CMAKEDIR})
+write_basic_package_version_file(
+  ${CMAKE_CURRENT_BINARY_DIR}/yoloclConfigVersion.cmake
+  COMPATIBILITY SameMinorVersion)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/yoloclConfig.cmake
+              ${CMAKE_CURRENT_BINARY_DIR}/yoloclConfigVersion.cmake
+        DESTINATION ${YOLOCL_CMAKEDIR})
 install(TARGETS yolocl-cli RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES include/yolocl.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/yolocl.pc
@@ -80,4 +93,5 @@ install(PROGRAMS tools/yolocl-export.py DESTINATION ${CMAKE_INSTALL_BINDIR}
         RENAME yolocl-export)
 install(FILES doc/yolocl.1 doc/yolocl-export.1
         DESTINATION ${CMAKE_INSTALL_MANDIR}/man1 OPTIONAL)
+install(FILES doc/libyolocl.3 DESTINATION ${CMAKE_INSTALL_MANDIR}/man3)
 install(DIRECTORY DESTINATION ${CMAKE_INSTALL_DATADIR}/yolocl/models)

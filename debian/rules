@@ -1,9 +1,19 @@
 #!/usr/bin/make -f
 # SPDX-License-Identifier: Unlicense
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+include /usr/share/dpkg/architecture.mk
 
 %:
-	dh $@ --buildsystem=cmake
+	dh $@ --buildsystem=cmake --with python3
 
 override_dh_auto_configure:
 	dh_auto_configure -- -DYOLOCL_BUILD_TESTS=OFF
+
+# Building needs no OpenCL device: check that the Python module loads the
+# freshly built library and agrees on the ABI. The predictions are tested
+# against the stored references by autopkgtest (debian/tests).
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	cd python && YOLOCL_LIBRARY=$(CURDIR)/obj-$(DEB_HOST_GNU_TYPE)/libyolocl.so.0 \
+	  python3 -B -c "import yolocl; print('yolocl', yolocl.version(), 'ABI', yolocl.abi_version())"
+endif

@@ -1,0 +1,6 @@
+# CMake package configuration for libyolocl: find_package(yolocl) gives the
+# imported target yolocl::yolocl.
+# SPDX-License-Identifier: Unlicense
+@PACKAGE_INIT@
+include("${CMAKE_CURRENT_LIST_DIR}/yoloclTargets.cmake")
+check_required_components(yolocl)

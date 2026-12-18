@@ -1,0 +1,2 @@
+# The model folder searched by yolocl; yolocl-export and users put models there.
+yolocl: package-contains-empty-directory [usr/share/yolocl/models/]
